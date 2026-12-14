@@ -17,7 +17,7 @@ namespace configTests {
             }
         }
         catch (...) {
-            std::cerr << "Throwed invalid exception who were not a subclass of std::exception\n";
+            std::cerr << "Throwed invalid exception which was not a subclass of std::exception\n";
             result = test::Result::FAILURE;
         }
         return result;
@@ -34,7 +34,7 @@ namespace configTests {
             result = test::Result::FAILURE;
         }
         catch (...) {
-            std::cerr << "Throwed invalid exception who were not a subclass of std::exception\n";
+            std::cerr << "Throwed invalid exception which was not a subclass of std::exception\n";
             result = test::Result::FAILURE;
         }
         return result;

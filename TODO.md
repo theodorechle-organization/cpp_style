@@ -5,6 +5,8 @@
 ## Tests
 Add tests for config units
 
+Add tests for nodes_to_style_component
+
 ## Rework modifiers
 - enable modifiers who aren't at the end of the required selectors list
 

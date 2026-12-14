@@ -10,6 +10,7 @@
 #include <iostream>
 #include <iterator>
 #include <sstream>
+#include <stdexcept>
 
 namespace style {
 
@@ -103,13 +104,27 @@ namespace style {
         parser::ParserNode *newDeclarations = new parser::ParserNode(parser::Token::NullRoot);
         parser::ParserNode *actualDeclaration;
 
+        // FIXME: I think it doesn't work with n to n declarations (n first, n second)
+        // secondDeclarations should be resetted
         while (firstDeclarations != nullptr) {
             while (secondDeclarations != nullptr) {
                 actualDeclaration = newDeclarations->appendNext(firstDeclarations->copyNodeWithChildren());
-                if (tokenTypeToSelectorsRelation(secondDeclarations->child()->token()) == SelectorsRelation::Null)
+                const SelectorsRelation secondDeclarationsFirstRelation = tokenTypeToSelectorsRelation(secondDeclarations->child()->token());
+                /*
+                 ```cpp
+                 .a {
+                   .b {}
+                 }
+                 ```
+                 is same as
+                 ```
+                 .a .b {}
+                 ```
+                */
+                if (secondDeclarationsFirstRelation == SelectorsRelation::Null) {
                     actualDeclaration->addChild(new parser::ParserNode(parser::Token::AnyParent));
-                if (tokenTypeToSelectorsRelation(secondDeclarations->child()->token()) == SelectorsRelation::SameElement)
-                    secondDeclarations->deleteSpecificChild(secondDeclarations->child());
+                }
+
                 actualDeclaration->addChild(secondDeclarations->child()->copyNodeWithChildrenAndNexts());
                 secondDeclarations = secondDeclarations->next();
             }
@@ -258,7 +273,8 @@ namespace style {
                 if (declarationPart == nullptr) styleRelationToken = SelectorsRelation::SameElement; // last value
                 else {
                     styleRelationToken = tokenTypeToSelectorsRelation(declarationPart->token());
-                    if (styleRelationToken != SelectorsRelation::Null) declarationPart = declarationPart->next();
+                    if (styleRelationToken == SelectorsRelation::Null) throw std::logic_error("Identifier not followed by a relation");
+                    else declarationPart = declarationPart->next();
                 }
                 if (styleRelationToken != SelectorsRelation::Null) {
                     requiredSelectors->push_back(std::pair(SelectorData(currentValue, selectorType), styleRelationToken));
