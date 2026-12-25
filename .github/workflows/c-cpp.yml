@@ -10,8 +10,13 @@ concurrency:
   group: ${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  ORGANIZATION: theodorechle-organization
+  URL: https://github.com/$ORGANIZATION
+
 jobs:
   build-and-run-tests:
+    if: github.repository == '$ORGANIZATION/cpp_style'
     runs-on: self-hosted
 
     steps:
@@ -22,7 +27,7 @@ jobs:
 
       - name: Install tests lib
         run: |
-          git clone https://github.com/theodorechle/cpp_tests
+          git clone $URL/cpp_tests
           cd cpp_tests
           make -j $(nproc)
           make install INSTALL_PATH=/tmp/libs
@@ -30,7 +35,7 @@ jobs:
 
       - name: Install commons lib
         run: |
-          git clone https://github.com/theodorechle/cpp_commons
+          git clone $URL/cpp_commons
           cd cpp_commons
           make -j $(nproc)
           make install INSTALL_PATH=/tmp/libs
