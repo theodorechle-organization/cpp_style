@@ -16,7 +16,6 @@ env:
 
 jobs:
   build-and-run-tests:
-    if: github.repository == '$ORGANIZATION/cpp_style'
     runs-on: self-hosted
 
     steps:
