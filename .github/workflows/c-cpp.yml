@@ -11,8 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ORGANIZATION: theodorechle-organization
-  URL: https://github.com/$ORGANIZATION
+  URL: https://github.com/theodorechle-organization
 
 jobs:
   build-and-run-tests:
