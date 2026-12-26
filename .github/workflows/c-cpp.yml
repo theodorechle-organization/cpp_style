@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  LIBS_INSTALL_PATH: /tmp/libs
   URL: https://github.com/theodorechle-organization
 
 jobs:
@@ -18,28 +19,38 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Checkout repository and submodules
-        uses: actions/checkout@v5
+      - name: Cache custom libs
+        id: cache-custom-libs
+        uses: actions/cache@v5
         with:
-          submodules: true
+          path: ${{ env.LIBS_INSTALL_PATH }}
+          key: ${{ runner.os }}-cache-custom-libs
 
-      - name: Install tests lib
+      - if: ${{ steps.cache-custom-libs.outputs.cache-hit != 'true' }}
+        name: Install custom libs
         run: |
           git clone $URL/cpp_tests
           cd cpp_tests
           make -j $(nproc)
-          make install INSTALL_PATH=/tmp/libs
+          make install INSTALL_PATH=$LIBS_INSTALL_PATH
           cd ..
 
-      - name: Install commons lib
-        run: |
           git clone $URL/cpp_commons
           cd cpp_commons
           make -j $(nproc)
-          make install INSTALL_PATH=/tmp/libs
+          make install INSTALL_PATH=$LIBS_INSTALL_PATH
           cd ..
 
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Compile main program
+        run: make -j $(nproc) SHARED_LIBS_BASE_PATH=$LIBS_INSTALL_PATH
+
       - name: Compile tests
-        run: make -j $(nproc) tests SHARED_LIBS_BASE_PATH=/tmp/libs
+        run: make -j $(nproc) tests SHARED_LIBS_BASE_PATH=$LIBS_INSTALL_PATH
+
       - name: Execute tests
         run: bin/tests
