@@ -79,10 +79,6 @@ button {
 }
 ```
 
-### Examples
-
-Example files used for testing are available <a href="../tests/tests-files">here</a>.
-
 ### Tests
 
 Compile the tests with `make tests`.
@@ -124,7 +120,8 @@ If we want to specify a rule for padding for example, where the value would be a
 ```cpp
 {
     "padding",
-    {new ConfigRuleNode(style::Token::Unit,
+    {
+        new ConfigRuleNode(style::Token::Unit,
         new ConfigRuleNode(style::Token::Int))
     }
 }
@@ -156,7 +153,7 @@ Here, we defined two possible values for a rule named `text-color`:
 - An hexadecimal value, with `Hex`
 - And a tuple of three integers
 
-For the latter one, we described it as a `Tuple` with an `Int` child who has an `Int` brother who itself has an `Int` brother.
+For the latter one, we described it as a `Tuple` with an `Int` child, then an `Int` next to it and then an other `Int` next to the second one.
 At the end, it only means we have a `Tuple` with three `Int` children.
 
 For defining rule values, the following tokens can be used:
@@ -198,7 +195,3 @@ For example, if `font-name` and `text-color` should be inheritable, we simply ne
 For now, we cannot specify only some units should be usable for a rule. Any unit can be picked, even if some of them are not meaningful for the use cases.
 
 No range can be specified, for example, only allowing positive integers for a size rule or integers between 0 and 255 for rgb colors.
-
-## Actually using the library
-
-🚧
